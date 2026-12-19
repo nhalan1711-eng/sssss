@@ -1,0 +1,311 @@
+-- Khởi tạo dịch vụ cần thiết
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Khởi tạo ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SSSHub_ServerSync"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ID ảnh nền và nút nổi của bạn
+local CustomImageID = "rbxthumb://type=Asset&id=98790516710402&w=420&h=420"
+
+-- Cấu hình hiệu ứng chuyển động mượt mà (TweenInfo)
+local TweenFast   = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local TweenSmooth = TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local TweenClose  = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+
+-----------------------------------------
+-- 1. NÚT NỔI TRÒN (ẨN / HIỆN HUB)
+-----------------------------------------
+local FloatingBtn = Instance.new("ImageButton")
+FloatingBtn.Name = "FloatingBtn"
+FloatingBtn.Parent = ScreenGui
+FloatingBtn.Position = UDim2.new(0, 20, 0.5, -25)
+FloatingBtn.Size = UDim2.new(0, 50, 0, 50)
+FloatingBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+FloatingBtn.Image = CustomImageID
+FloatingBtn.ScaleType = Enum.ScaleType.Crop
+FloatingBtn.Active = true
+FloatingBtn.Draggable = true
+
+local FloatCorner = Instance.new("UICorner")
+FloatCorner.CornerRadius = UDim.new(1, 0)
+FloatCorner.Parent = FloatingBtn
+
+local FloatStroke = Instance.new("UIStroke")
+FloatStroke.Thickness = 2
+FloatStroke.Color = Color3.fromRGB(255, 215, 0)
+FloatStroke.Parent = FloatingBtn
+
+-----------------------------------------
+-- 2. KHUNG NỀN CHÍNH (SSS HUB)
+-----------------------------------------
+local Background = Instance.new("ImageLabel")
+Background.Name = "Background"
+Background.Parent = ScreenGui
+Background.AnchorPoint = Vector2.new(0.5, 0.5)
+Background.Position = UDim2.new(0.5, 0, 0.5, 0)
+Background.Size = UDim2.new(0, 0, 0, 0)
+Background.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+Background.BackgroundTransparency = 0.1
+Background.BorderSizePixel = 0
+Background.Image = CustomImageID
+Background.ScaleType = Enum.ScaleType.Crop
+Background.ClipsDescendants = true
+Background.Active = true
+Background.Draggable = true
+
+local BgCorner = Instance.new("UICorner")
+BgCorner.CornerRadius = UDim.new(0, 12)
+BgCorner.Parent = Background
+
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Parent = Background
+Title.Size = UDim2.new(0, 200, 0, 40)
+Title.Position = UDim2.new(0, 15, 0, 5)
+Title.BackgroundTransparency = 1
+Title.Text = "SSS Hub"
+Title.TextColor3 = Color3.fromRGB(255, 215, 0)
+Title.TextSize = 22
+Title.Font = Enum.Font.GothamBlack
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local TitleStroke = Instance.new("UIStroke")
+TitleStroke.Thickness = 2
+TitleStroke.Color = Color3.fromRGB(0, 0, 0)
+TitleStroke.Parent = Title
+
+-----------------------------------------
+-- 3. CÁC NÚT ĐIỀU KHIỂN GÓC PHẢI TRÊN
+-----------------------------------------
+local function CreateTopBtn(text, posOffset, color)
+	local btn = Instance.new("TextButton")
+	btn.Parent = Background
+	btn.AnchorPoint = Vector2.new(1, 0)
+	btn.Position = UDim2.new(1, posOffset, 0, 10)
+	btn.Size = UDim2.new(0, 30, 0, 30)
+	btn.BackgroundColor3 = color
+	btn.Text = text
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.TextSize = 15
+	btn.Font = Enum.Font.GothamBold
+	
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = btn
+	return btn
+end
+
+local CloseBtn = CreateTopBtn("X", -10, Color3.fromRGB(200, 50, 50))
+local ZoomBtn  = CreateTopBtn("+", -46, Color3.fromRGB(50, 130, 200))
+local HideBtn  = CreateTopBtn("-", -82, Color3.fromRGB(100, 100, 115))
+
+-----------------------------------------
+-- 4. HỆ THỐNG TAB & NỘI DUNG
+-----------------------------------------
+local TabSidebar = Instance.new("Frame")
+TabSidebar.Name = "TabSidebar"
+TabSidebar.Parent = Background
+TabSidebar.Position = UDim2.new(0, 10, 0, 50)
+TabSidebar.Size = UDim2.new(0, 135, 1, -60)
+TabSidebar.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+TabSidebar.BackgroundTransparency = 0.35
+
+local SidebarCorner = Instance.new("UICorner")
+SidebarCorner.CornerRadius = UDim.new(0, 8)
+SidebarCorner.Parent = TabSidebar
+
+local SidebarLayout = Instance.new("UIListLayout")
+SidebarLayout.Parent = TabSidebar
+SidebarLayout.Padding = UDim.new(0, 6)
+SidebarLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local SidebarPadding = Instance.new("UIPadding")
+SidebarPadding.Parent = TabSidebar
+SidebarPadding.PaddingTop = UDim.new(0, 8)
+
+local ContentContainer = Instance.new("Frame")
+ContentContainer.Name = "ContentContainer"
+ContentContainer.Parent = Background
+ContentContainer.Position = UDim2.new(0, 155, 0, 50)
+ContentContainer.Size = UDim2.new(1, -165, 1, -60)
+ContentContainer.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+ContentContainer.BackgroundTransparency = 0.45
+ContentContainer.ClipsDescendants = true
+
+local ContentCorner = Instance.new("UICorner")
+ContentCorner.CornerRadius = UDim.new(0, 8)
+ContentCorner.Parent = ContentContainer
+
+-----------------------------------------
+-- 5. ANIMATION MỞ / ĐÓNG / THU NHỎ / XÓA HUB
+-----------------------------------------
+local isExpanded = false
+local isHubOpen = true
+local isAnimating = false
+
+local NormalSize = UDim2.new(0, 480, 0, 300)
+local ExpandedSize = UDim2.new(0, 620, 0, 380)
+
+TweenService:Create(Background, TweenSmooth, {Size = NormalSize}):Play()
+
+local function OpenHub()
+	if isAnimating or isHubOpen then return end
+	isAnimating = true
+	isHubOpen = true
+	Background.Visible = true
+	local targetSize = isExpanded and ExpandedSize or NormalSize
+	local tween = TweenService:Create(Background, TweenSmooth, {Size = targetSize})
+	tween:Play()
+	tween.Completed:Wait()
+	isAnimating = false
+end
+
+local function CloseHub()
+	if isAnimating or not isHubOpen then return end
+	isAnimating = true
+	isHubOpen = false
+	local tween = TweenService:Create(Background, TweenClose, {Size = UDim2.new(0, 0, 0, 0)})
+	tween:Play()
+	tween.Completed:Wait()
+	Background.Visible = false
+	isAnimating = false
+end
+
+local function DestroyHub()
+	if isAnimating then return end
+	isAnimating = true
+	TweenService:Create(FloatingBtn, TweenClose, {Size = UDim2.new(0, 0, 0, 0)}):Play()
+	local tween = TweenService:Create(Background, TweenClose, {Size = UDim2.new(0, 0, 0, 0)})
+	tween:Play()
+	tween.Completed:Wait()
+	ScreenGui:Destroy()
+end
+
+HideBtn.MouseButton1Click:Connect(CloseHub)
+
+FloatingBtn.MouseButton1Click:Connect(function()
+	local bounce = TweenService:Create(FloatingBtn, TweenInfo.new(0.1), {Size = UDim2.new(0, 42, 0, 42)})
+	bounce:Play()
+	bounce.Completed:Connect(function()
+		TweenService:Create(FloatingBtn, TweenInfo.new(0.15, Enum.EasingStyle.Back), {Size = UDim2.new(0, 50, 0, 50)}):Play()
+	end)
+
+	if isHubOpen then CloseHub() else OpenHub() end
+end)
+
+ZoomBtn.MouseButton1Click:Connect(function()
+	if not isHubOpen then return end
+	isExpanded = not isExpanded
+	if isExpanded then
+		TweenService:Create(Background, TweenSmooth, {Size = ExpandedSize}):Play()
+		ZoomBtn.Text = "□"
+	else
+		TweenService:Create(Background, TweenSmooth, {Size = NormalSize}):Play()
+		ZoomBtn.Text = "+"
+	end
+end)
+
+CloseBtn.MouseButton1Click:Connect(DestroyHub)
+
+-----------------------------------------
+-- 6. HÀM TẠO TAB VÀ CÁC LOẠI NÚT BẤM
+-----------------------------------------
+local Tabs = {}
+local TabButtons = {}
+
+local function CreateTab(tabName)
+	local TabBtn = Instance.new("TextButton")
+	TabBtn.Name = tabName .. "_Btn"
+	TabBtn.Parent = TabSidebar
+	TabBtn.Size = UDim2.new(0, 120, 0, 36)
+	TabBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	TabBtn.Text = tabName
+	TabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+	TabBtn.TextSize = 12
+	TabBtn.Font = Enum.Font.GothamBold
+
+	local BtnCorner = Instance.new("UICorner")
+	BtnCorner.CornerRadius = UDim.new(0, 6)
+	BtnCorner.Parent = TabBtn
+
+	local TabPage = Instance.new("ScrollingFrame")
+	TabPage.Name = tabName .. "_Page"
+	TabPage.Parent = ContentContainer
+	TabPage.Size = UDim2.new(1, 0, 1, 0)
+	TabPage.Position = UDim2.new(0, 0, 0, 0)
+	TabPage.BackgroundTransparency = 1
+	TabPage.BorderSizePixel = 0
+	TabPage.ScrollBarThickness = 4
+	TabPage.CanvasSize = UDim2.new(0, 0, 0, 0)
+	TabPage.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	TabPage.Visible = false
+
+	local PageLayout = Instance.new("UIListLayout")
+	PageLayout.Parent = TabPage
+	PageLayout.Padding = UDim.new(0, 8)
+	PageLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+	local PagePadding = Instance.new("UIPadding")
+	PagePadding.Parent = TabPage
+	PagePadding.PaddingTop = UDim.new(0, 10)
+	PagePadding.PaddingBottom = UDim.new(0, 10)
+
+	TabBtn.MouseButton1Click:Connect(function()
+		for _, page in pairs(Tabs) do page.Visible = false end
+		for _, btn in pairs(TabButtons) do
+			TweenService:Create(btn, TweenFast, {
+				BackgroundColor3 = Color3.fromRGB(40, 40, 50),
+				TextColor3 = Color3.fromRGB(200, 200, 200)
+			}):Play()
+		end
+
+		TabPage.Visible = true
+		TabPage.Position = UDim2.new(0, 0, 0.08, 0)
+		TweenService:Create(TabPage, TweenFast, {Position = UDim2.new(0, 0, 0, 0)}):Play()
+
+		TweenService:Create(TabBtn, TweenFast, {
+			BackgroundColor3 = Color3.fromRGB(50, 120, 220),
+			TextColor3 = Color3.fromRGB(255, 255, 255)
+		}):Play()
+	end)
+
+	table.insert(Tabs, TabPage)
+	table.insert(TabButtons, TabBtn)
+	return TabPage
+end
+
+local function AddSection(parentTab, titleText)
+	local lbl = Instance.new("TextLabel")
+	lbl.Parent = parentTab
+	lbl.Size = UDim2.new(0.92, 0, 0, 24)
+	lbl.BackgroundTransparency = 1
+	lbl.Text = "— " .. titleText .. " —"
+	lbl.TextColor3 = Color3.fromRGB(255, 215, 0)
+	lbl.TextSize = 13
+	lbl.Font = Enum.Font.GothamBlack
+end
+
+local function AddButton(parentTab, text, callback)
+	local btn = Instance.new("TextButton")
+	btn.Parent = parentTab
+	btn.Size = UDim2.new(0.92, 0, 0, 38)
+	btn.BackgroundColor3 = Color3.fromRGB(50, 120, 220)
+	btn.Text = text
+{"Cổ Vũ (Cheer)", "cheer"}
+}
+for _, item in ipairs(DefaultEmotes) do
+AddButton(TabEmote, item[1], function() PlayDefaultEmote(item[2]) end)
+end
+AddSection(TabEmote, "ANIMATION PACK (R15 - TOÀN SERVER THẤY)")
+for _, pack in ipairs(AnimPacks) do
+AddImageButton(TabEmote, pack.name, pack.iconId, function() ApplyAnimPack(pack) end)
+end
+-- [TAB 3: CÀI ĐẶT]
+AddButton(TabSet, "Xóa Hub Khỏi Màn Hình", DestroyHub)
